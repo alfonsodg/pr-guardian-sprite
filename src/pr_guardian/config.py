@@ -19,8 +19,8 @@ class Settings(BaseSettings):
         description="Base URL for the Fly.io Sprite Connector Gateway.",
     )
     SPRITE_GITHUB_CONNECTION_ID: str = Field(
-        default="default",
-        description="Connector connection ID configured at the Sprite org level.",
+        default="",
+        description="Optional connector connection ID; leave empty for org default.",
     )
 
     GITHUB_WEBHOOK_SECRET: str = Field(

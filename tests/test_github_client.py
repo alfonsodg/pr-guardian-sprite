@@ -67,3 +67,20 @@ async def test_gateway_policy_blocks_merge_attempt() -> None:
 
     assert result["blocked"] is True
     assert result["status_code"] == 403
+
+
+@pytest.mark.asyncio
+async def test_default_gateway_url_omits_empty_connection_id() -> None:
+    """When SPRITE_GITHUB_CONNECTION_ID is empty, gateway URL omits connection segment."""
+    captured: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(str(request.url))
+        return httpx.Response(200, json={"number": 1, "title": "PR", "body": ""})
+
+    settings = Settings()
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        client = GitHubConnectorClient(settings=settings, http_client=http_client)
+        await client.get_pull_request("octocat", "hello-world", 1)
+
+    assert captured == ["https://api.sprites.dev/v1/gateway/github/repos/octocat/hello-world/pulls/1"]
