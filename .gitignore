@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+.sprite
 REMOTE.md
 INFRA.md
 AGENTS.md
