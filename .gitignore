@@ -1,0 +1,28 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+REMOTE.md
+INFRA.md
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Debug & Logs
+debug/
+*.log
+*.jsonl
+todo.json
+
+# OS
+.DS_Store

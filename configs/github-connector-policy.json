@@ -1,0 +1,28 @@
+{
+  "connector": "github",
+  "mode": "deny-by-default",
+  "description": "Least-privilege policy for PR Guardian Sprite. Allows reading PR diffs/files and posting review comments, while blocking destructive actions (merge, delete repo, push, secrets).",
+  "allowed_routes": [
+    {
+      "method": "GET",
+      "path_pattern": "/repos/*/*/pulls/*",
+      "purpose": "Read pull request metadata"
+    },
+    {
+      "method": "GET",
+      "path_pattern": "/repos/*/*/pulls/*/files",
+      "purpose": "Read changed files and patches in pull requests"
+    },
+    {
+      "method": "POST",
+      "path_pattern": "/repos/*/*/issues/*/comments",
+      "purpose": "Post PR Guardian security & prompt-injection audit report"
+    }
+  ],
+  "explicitly_blocked": [
+    "PUT /repos/*/*/pulls/*/merge",
+    "DELETE /repos/*/*",
+    "POST /repos/*/*/git/*",
+    "GET /user/*"
+  ]
+}
