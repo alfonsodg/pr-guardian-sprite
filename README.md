@@ -4,6 +4,11 @@
 > prompt-injection guardian running inside a **Fly.io Sprite** using the
 > **GitHub Sprite Connector**.
 
+- **Live Demo**: <https://pr-guardian-b66kv.sprites.app>
+- **Health Endpoint**: <https://pr-guardian-b66kv.sprites.app/health>
+- **Live E2E Audit Example**:
+  [PR #2 Audit Comment](https://github.com/alfonsodg/pr-guardian-sprite/pull/2#issuecomment-7264138512)
+
 ## What It Does
 
 AI code-review agents are increasingly targeted by prompt injection hidden
@@ -15,7 +20,7 @@ successful hijack can merge malicious code or exfiltrate secrets.
 
 1. **Fly.io Sprite Sandbox**: Runs inside a hardware-isolated, persistent Linux
    microVM with scale-to-zero and persistent audit history on the Sprite
-   filesystem.
+   filesystem (`data/audit_history.json`).
 2. **Zero-Credential GitHub Sprite Connector**: Never stores `GITHUB_TOKEN`
    inside the VM. All GitHub calls route through the Sprite Gateway under a
    **deny-by-default** policy (`configs/github-connector-policy.json`) that only
@@ -36,6 +41,7 @@ successful hijack can merge malicious code or exfiltrate secrets.
 uv sync
 cp samples/.env.example .env
 uv run pytest -v
+uv run ruff check .
 uv run uvicorn pr_guardian.app:app --host 0.0.0.0 --port 8080
 ```
 
@@ -45,7 +51,17 @@ uv run uvicorn pr_guardian.app:app --host 0.0.0.0 --port 8080
 sprite login
 sprite create pr-guardian
 sprite use pr-guardian
-sprite exec bash deploy/sprite_start.sh
+sprite url update --auth public
+sprite exec -- git clone -b feature/pr-guardian \
+  https://github.com/alfonsodg/pr-guardian-sprite.git /home/sprite/app
+sprite exec -- bash -c "cd /home/sprite/app && uv sync --no-dev"
+sprite exec -- sprite-env services create pr-guardian \
+  --cmd /home/sprite/app/.venv/bin/uvicorn \
+  --args pr_guardian.app:app,--host,0.0.0.0,--port,8080 \
+  --dir /home/sprite/app \
+  --env APP_ENV=production,PYTHONPATH=/home/sprite/app/src \
+  --env SPRITE_GITHUB_CONNECTION_ID=<id> \
+  --http-port 8080
 ```
 
 ## Project Structure
